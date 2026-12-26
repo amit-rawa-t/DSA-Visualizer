@@ -1,3 +1,5 @@
+console.log("Visualization JS loaded!");
+
 let array = [];
 
 const ARRAY_SIZE = 25;
@@ -13,6 +15,8 @@ function generateArray() {
 
         array.push(randomValue);
     }
+
+    console.log(array);
 
     renderArray();
 }
