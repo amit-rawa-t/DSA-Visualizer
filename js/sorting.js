@@ -1,5 +1,105 @@
+let animationSpeed = 50;
+
+let isSorting = false;
+
+let isPaused = false;
+
+let currentTimeout = null;
+
+let remainingTime = 0;
+
+let sleepStartTime = 0;
+
+let finishSleep = null;
+
+function startSleepTimer() {
+
+    sleepStartTime = Date.now();
+
+    currentTimeout = setTimeout(() => {
+
+        currentTimeout = null;
+
+        remainingTime = 0;
+
+        let resolve = finishSleep;
+
+        finishSleep = null;
+
+        if (resolve) {
+            resolve();
+        }
+
+    }, remainingTime);
+
+}
+
+
+function pauseAnimation() {
+
+    if (!isSorting || isPaused) return;
+
+    isPaused = true;
+
+    if (currentTimeout !== null) {
+
+        clearTimeout(currentTimeout);
+
+        remainingTime -= Date.now() - sleepStartTime;
+
+        currentTimeout = null;
+
+    }
+
+    document.getElementById("pauseBtn").disabled = true;
+    document.getElementById("resumeBtn").disabled = false;
+
+}
+
+
+function resumeAnimation() {
+
+    if (!isSorting || !isPaused) return;
+
+    isPaused = false;
+
+    if (finishSleep && currentTimeout === null) {
+        startSleepTimer();
+    }
+
+    document.getElementById("pauseBtn").disabled = false;
+    document.getElementById("resumeBtn").disabled = true;
+
+}
+
+function startAnimationControls() {
+
+    isSorting = true;
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+    document.getElementById("resumeBtn").disabled = true;
+
+}
+
+
+function stopAnimationControls() {
+
+    isSorting = false;
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = true;
+    document.getElementById("resumeBtn").disabled = true;
+
+}
+
+document.getElementById("pauseBtn").addEventListener("click", pauseAnimation);
+
+document.getElementById("resumeBtn").addEventListener("click", resumeAnimation);
 
 async function bubbleSort() {
+
+    startAnimationControls();
 
     let n = array.length;
 
@@ -8,7 +108,10 @@ async function bubbleSort() {
     const generateBtn = document.getElementById("generateBtn");
 
     sortBtn.disabled = true;
-    sortBtn.disabled = true;
+    document.getElementById("selectionSortBtn").disabled = true;
+    document.getElementById("insertionSortBtn").disabled = true;
+    document.getElementById("mergeSortBtn").disabled = true;
+    generateBtn.disabled = true;
 
 
     for (let i = 0; i < n - 1; i++) {
@@ -49,12 +152,19 @@ async function bubbleSort() {
     }
 
     sortBtn.disabled = false;
+    document.getElementById("selectionSortBtn").disabled = false;
+    document.getElementById("insertionSortBtn").disabled = false;
+    document.getElementById("mergeSortBtn").disabled = false;
     generateBtn.disabled = false;
 
     renderArray();
+
+    stopAnimationControls();
 }
 
 async function selectionSort(){
+    startAnimationControls();
+
     let n = array.length;
 
     console.log("Selection Sort started!");
@@ -67,7 +177,9 @@ async function selectionSort(){
 
     sortBtn.disabled = true;
     selectionSortBtn.disabled = true;
-    generateBtn.disabled = true;
+    document.getElementById("insertionSortBtn").disabled = true;
+    document.getElementById("mergeSortBtn").disabled = true;
+    generateBtn.disabled = true;    
 
     bars.forEach(bar => {
         bar.style.backgroundColor = "#38bdf8";
@@ -127,10 +239,15 @@ async function selectionSort(){
 
     sortBtn.disabled = false;
     selectionSortBtn.disabled = false;
+    document.getElementById("insertionSortBtn").disabled = false;
+    document.getElementById("mergeSortBtn").disabled = false;
     generateBtn.disabled = false;
+
+    stopAnimationControls();
 }
 
 async function insertionSort() {
+    startAnimationControls();
 
     let n = array.length;
 
@@ -144,6 +261,7 @@ async function insertionSort() {
     sortBtn.disabled = true;
     selectionSortBtn.disabled = true;
     insertionSortBtn.disabled = true;
+    document.getElementById("mergeSortBtn").disabled = true;
     generateBtn.disabled = true;
 
     bars.forEach(bar => {
@@ -194,7 +312,10 @@ async function insertionSort() {
     sortBtn.disabled = false;
     selectionSortBtn.disabled = false;
     insertionSortBtn.disabled = false;
+    document.getElementById("mergeSortBtn").disabled = false;
     generateBtn.disabled = false;
+
+    stopAnimationControls();
 }
 
 function mergeSort(arr) {
@@ -212,6 +333,7 @@ function mergeSort(arr) {
     right = mergeSort(right);
 
     return merge(left, right);
+
 }
 
 function merge(left, right) {
@@ -254,7 +376,10 @@ function merge(left, right) {
     return result;
 }
 
+
 async function mergeSortVisualization() {
+
+    startAnimationControls();
 
     const sortBtn = document.getElementById("sortBtn");
     const selectionSortBtn = document.getElementById("selectionSortBtn");
@@ -268,30 +393,37 @@ async function mergeSortVisualization() {
     mergeSortBtn.disabled = true;
     generateBtn.disabled = true;
 
-    let indexedArray = array.map((value, index) => ({
-        value: value,
-        index: index
-    }));
+    try {
 
-    let sortedArray = await animatedMergeSort(indexedArray);
+        let indexedArray = array.map((value, index) => ({
+            value: value,
+            index: index
+        }));
 
-    array = sortedArray.map(item => item.value);
+        let sortedArray = await animatedMergeSort(indexedArray);
 
+        array = sortedArray.map(item => item.value);
 
-    const bars = document.querySelectorAll(".array-bar");
+        renderArray();
 
-    bars.forEach(bar => {
-        bar.style.backgroundColor = "#22c55e";
-    });
+        const bars = document.querySelectorAll(".array-bar");
 
-    renderArray();
+        bars.forEach(bar => {
+            bar.style.backgroundColor = "#22c55e";
+        });
 
-    sortBtn.disabled = false;
-    selectionSortBtn.disabled = false;
-    insertionSortBtn.disabled = false;
-    mergeSortBtn.disabled = false;
-    generateBtn.disabled = false;
+    } finally {
+
+        sortBtn.disabled = false;
+        selectionSortBtn.disabled = false;
+        insertionSortBtn.disabled = false;
+        mergeSortBtn.disabled = false;
+        generateBtn.disabled = false;
+
+        stopAnimationControls();
+    }
 }
+
 
 async function animatedMergeSort(arr, start = 0) {
 
@@ -362,7 +494,42 @@ async function animatedMerge(left, right, start) {
     return result;
 }
 
+function updateSpeed(value){
 
-function sleep(ms){
-    return new Promise(resolve => setTimeout(resolve, ms));
+    animationSpeed = Number(value);
+
+    document.getElementById("speedValue").textContent =  animationSpeed + "%";
+
+    console.log("Current speed:", animationSpeed);
 }
+
+const speedControl = document.getElementById("speedControl");
+
+speedControl.addEventListener("input", function () {
+
+    updateSpeed(this.value);
+
+});
+
+
+function sleep(ms) {
+
+    let adjustedDelay =
+        ms * Math.pow(2, (50 - animationSpeed) / 25);
+
+    return new Promise(resolve => {
+
+        remainingTime = adjustedDelay;
+
+        finishSleep = resolve;
+
+        if (!isPaused) {
+
+            startSleepTimer();
+
+        }
+
+    });
+
+}
+

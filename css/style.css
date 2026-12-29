@@ -61,3 +61,20 @@ button:hover {
     transition: height 0.2s ease, background-color 0.2 ease;
 
 }
+
+.speed-control {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.speed-control label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.speed-control input {
+    width: 250px;
+    cursor: pointer;
+}
