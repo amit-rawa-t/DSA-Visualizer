@@ -16,6 +16,34 @@
 
         <button id = "generateBtn"> Generate random Array</button>
 
+        <div class="array-size-control">
+            <label for="arraySize">
+                Array Size: <span id="arraySizeValue">25</span>
+            </label>
+
+            <input
+                type="range"
+                id="arraySize"
+                min="5"
+                max="50"
+                value="25"
+            >
+        </div>
+
+        <div class="custom-array-control">
+            <input
+                type="text"
+                id="customArrayInput"
+                placeholder="Enter numbers (e.g. 40, 20, 60, 10)"
+            >
+
+            <button id="createCustomArrayBtn">
+                Create Custom Array
+            </button>
+        </div>
+
+        <p id="arrayMessage"></p>
+
         <button id = "sortBtn">Bubble sort</button>
 
         <button id="selectionSortBtn">Selection Sort</button>
@@ -45,6 +73,27 @@
             value = "50"
         >
     </div>
+
+
+    <div class="statistics-container">
+
+        <div class="stat-box">
+            <h3>Comparisons</h3>
+            <p id="comparisonsCount">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h3>Swaps</h3>
+            <p id="swapsCount">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h3>Execution Time</h3>
+            <p id="executionTime">0 ms</p>
+        </div>
+
+    </div>
+
 
     <div id = "array-container"></div>
 

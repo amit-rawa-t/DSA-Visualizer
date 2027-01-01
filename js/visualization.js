@@ -2,7 +2,7 @@ console.log("Visualization JS loaded!");
 
 let array = [];
 
-const ARRAY_SIZE = 25;
+let ARRAY_SIZE = 25;
 
 function generateArray() {
 

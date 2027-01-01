@@ -12,6 +12,39 @@ let sleepStartTime = 0;
 
 let finishSleep = null;
 
+
+let comparisons = 0;
+let swaps = 0;
+let startTime = 0;
+
+function resetStatistics() {
+    comparisons = 0;
+    swaps = 0;
+    startTime = performance.now();
+
+    document.getElementById("comparisonsCount").textContent = 0;
+    document.getElementById("swapsCount").textContent = 0;
+    document.getElementById("executionTime").textContent = "0 ms";
+}
+
+function updateComparisons() {
+    comparisons++;
+    document.getElementById("comparisonsCount").textContent = comparisons;
+}
+
+function updateSwaps() {
+    swaps++;
+    document.getElementById("swapsCount").textContent = swaps;
+}
+
+function updateExecutionTime() {
+    let time = (performance.now() - startTime).toFixed(2);
+
+    document.getElementById("executionTime").textContent =
+        time + " ms";
+}
+
+
 function startSleepTimer() {
 
     sleepStartTime = Date.now();
@@ -100,6 +133,7 @@ document.getElementById("resumeBtn").addEventListener("click", resumeAnimation);
 async function bubbleSort() {
 
     startAnimationControls();
+    resetStatistics();
 
     let n = array.length;
 
@@ -123,6 +157,7 @@ async function bubbleSort() {
 
             await sleep(350);
 
+            updateComparisons();
 
             if (array[j] > array[j + 1]) {
 
@@ -131,6 +166,8 @@ async function bubbleSort() {
                 array[j] = array[j + 1];
 
                 array[j + 1] = temp;
+
+                updateSwaps();
 
                 bars[j].style.height = array[j] + "px";
                 bars[j + 1].style.height = array[j + 1] + "px";
@@ -160,10 +197,16 @@ async function bubbleSort() {
     renderArray();
 
     stopAnimationControls();
+
+    updateExecutionTime();
 }
 
+
 async function selectionSort(){
+
     startAnimationControls();
+
+    resetStatistics();
 
     let n = array.length;
 
@@ -179,13 +222,14 @@ async function selectionSort(){
     selectionSortBtn.disabled = true;
     document.getElementById("insertionSortBtn").disabled = true;
     document.getElementById("mergeSortBtn").disabled = true;
-    generateBtn.disabled = true;    
+    generateBtn.disabled = true;
 
     bars.forEach(bar => {
         bar.style.backgroundColor = "#38bdf8";
     });
 
     for(let i = 0; i < n - 1; i++){
+
         let mindex = i;
 
         bars[mindex].style.backgroundColor = "#EF4444";
@@ -195,6 +239,9 @@ async function selectionSort(){
             bars[j].style.backgroundColor = "#F59E0B";
 
             await sleep(350);
+
+
+            updateComparisons();
 
             if(array[j] < array[mindex]){
 
@@ -217,6 +264,8 @@ async function selectionSort(){
             array[i] = array[mindex];
             array[mindex] = temp;
 
+            updateSwaps();
+
             bars[i].style.height = array[i] + "px";
 
             bars[mindex].style.height = array[mindex] + "px";
@@ -237,6 +286,8 @@ async function selectionSort(){
         bars[n - 1].style.backgroundColor = "#22c55e";
     }
 
+    updateExecutionTime();
+
     sortBtn.disabled = false;
     selectionSortBtn.disabled = false;
     document.getElementById("insertionSortBtn").disabled = false;
@@ -247,7 +298,10 @@ async function selectionSort(){
 }
 
 async function insertionSort() {
+
     startAnimationControls();
+
+    resetStatistics();
 
     let n = array.length;
 
@@ -276,22 +330,32 @@ async function insertionSort() {
 
         bars[i].style.backgroundColor = "#EF4444";
 
-        while (j >= 0 && array[j] > key) {
+        while (j >= 0) {
 
-            bars[j].style.backgroundColor = "#F59E0B";
+            updateComparisons();
+
+            if (array[j] > key) {
+
+                bars[j].style.backgroundColor = "#F59E0B";
+
+                await sleep(350);
+
+                array[j + 1] = array[j];
+
+                bars[j + 1].style.height = array[j + 1] + "px";
+
             
-            await sleep(350);
+                updateSwaps();
 
-            array[j + 1] = array[j];
+                bars[j].style.backgroundColor = "#38bdf8";
 
-            bars[j + 1].style.height = array[j + 1] + "px";
+                j--;
 
-            bars[j].style.backgroundColor = "#38bdf8";
+                await sleep(250);
 
-            j--;
-
-            await sleep(250);
-
+            } else {
+                break;
+            }
         }
 
         array[j + 1] = key;
@@ -309,6 +373,8 @@ async function insertionSort() {
         bar.style.backgroundColor = "#22c55e";
     });
 
+    updateExecutionTime();
+
     sortBtn.disabled = false;
     selectionSortBtn.disabled = false;
     insertionSortBtn.disabled = false;
@@ -317,6 +383,7 @@ async function insertionSort() {
 
     stopAnimationControls();
 }
+
 
 function mergeSort(arr) {
 
@@ -377,9 +444,12 @@ function merge(left, right) {
 }
 
 
+
 async function mergeSortVisualization() {
 
     startAnimationControls();
+
+    resetStatistics();
 
     const sortBtn = document.getElementById("sortBtn");
     const selectionSortBtn = document.getElementById("selectionSortBtn");
@@ -393,35 +463,32 @@ async function mergeSortVisualization() {
     mergeSortBtn.disabled = true;
     generateBtn.disabled = true;
 
-    try {
+    let indexedArray = array.map((value, index) => ({
+        value: value,
+        index: index
+    }));
 
-        let indexedArray = array.map((value, index) => ({
-            value: value,
-            index: index
-        }));
+    let sortedArray = await animatedMergeSort(indexedArray);
 
-        let sortedArray = await animatedMergeSort(indexedArray);
+    array = sortedArray.map(item => item.value);
 
-        array = sortedArray.map(item => item.value);
+    const bars = document.querySelectorAll(".array-bar");
 
-        renderArray();
+    bars.forEach(bar => {
+        bar.style.backgroundColor = "#22c55e";
+    });
 
-        const bars = document.querySelectorAll(".array-bar");
+    renderArray();
 
-        bars.forEach(bar => {
-            bar.style.backgroundColor = "#22c55e";
-        });
+    updateExecutionTime();
 
-    } finally {
+    sortBtn.disabled = false;
+    selectionSortBtn.disabled = false;
+    insertionSortBtn.disabled = false;
+    mergeSortBtn.disabled = false;
+    generateBtn.disabled = false;
 
-        sortBtn.disabled = false;
-        selectionSortBtn.disabled = false;
-        insertionSortBtn.disabled = false;
-        mergeSortBtn.disabled = false;
-        generateBtn.disabled = false;
-
-        stopAnimationControls();
-    }
+    stopAnimationControls();
 }
 
 
@@ -459,6 +526,8 @@ async function animatedMerge(left, right, start) {
         bars[position].style.backgroundColor = "#F59E0B";
 
         await sleep(300);
+        
+        updateComparisons();
 
         if (left[i].value <= right[j].value) {
             result.push(left[i]);
@@ -487,6 +556,8 @@ async function animatedMerge(left, right, start) {
             result[k].value + "px";
 
         bars[position].style.backgroundColor = "#38bdf8";
+
+        updateSwaps();
 
         await sleep(200);
     }
